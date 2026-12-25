@@ -272,7 +272,7 @@ function toolResult(data, isError = false) {
 }
 
 async function runTool(name, args = {}) {
-  const allScreens = [...getApprovedCommunityScreens(), ...SCREENS];
+  const allScreens = [...(await getApprovedCommunityScreens()), ...SCREENS];
   switch (name) {
     case 'search_screens':
       return toolResult(searchItems(allScreens, args));
@@ -364,15 +364,15 @@ async function runTool(name, args = {}) {
     }
 
     case 'submit_screen': {
-      const created = createSubmission(args);
-      return toolResult({ submission: created, message: 'Submitted to vetting queue.' });
+      const created = await createSubmission(args);
+      return toolResult({ submission: created, message: 'Submitted to persistent vetting queue.' });
     }
 
     case 'list_submissions':
-      return toolResult(listSubmissions(args.status || 'pending'));
+      return toolResult(await listSubmissions(args.status || 'pending'));
 
     case 'review_submission': {
-      const updated = reviewSubmission(args.id, {
+      const updated = await reviewSubmission(args.id, {
         status: args.status,
         moderatorNote: args.moderatorNote || ''
       });

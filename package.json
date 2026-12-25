@@ -27,5 +27,8 @@
     "agent-skill",
     "zero-api-key"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "@vercel/blob": "^3.0.1"
+  }
 }

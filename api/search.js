@@ -11,7 +11,7 @@ export default async function handler(req, res) {
 
   const q = getQuery(req);
   const kind = (q.kind || 'all').toLowerCase();
-  const allScreens = [...getApprovedCommunityScreens(), ...SCREENS];
+  const allScreens = [...(await getApprovedCommunityScreens()), ...SCREENS];
 
   let pool;
   if (kind === 'screen') pool = allScreens;
