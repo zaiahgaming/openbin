@@ -30,6 +30,7 @@ const API_ROUTES = new Map([
   ['/api/collections', collectionsHandler],
   ['/api/tokens', tokensHandler],
   ['/api/openapi', openapiHandler],
+  ['/api/openapi.json', openapiHandler],
   ['/openapi.json', openapiHandler],
   ['/api/mcp', mcpHandler],
   ['/mcp', mcpHandler]

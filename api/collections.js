@@ -37,9 +37,10 @@ export default async function handler(req, res) {
         const collectionId = body?.collectionId || q.id;
         if (!collectionId) return sendJson(res, 400, { error: 'collectionId is required' });
         const item = body?.item || {};
+        const itemId = body?.itemId || item.id || (body?.id !== collectionId ? body?.id : undefined);
         const updated = saveItemToCollection(collectionId, {
           kind: body?.kind || item.kind || 'screen',
-          id: body?.id || body?.itemId || item.id,
+          id: itemId,
           note: body?.note || item.note
         });
         if (!updated) return sendJson(res, 404, { error: `Collection not found: ${collectionId}` });
@@ -50,9 +51,10 @@ export default async function handler(req, res) {
         const collectionId = body?.collectionId || q.id;
         if (!collectionId) return sendJson(res, 400, { error: 'collectionId is required' });
         const item = body?.item || {};
+        const itemId = body?.itemId || item.id || (body?.id !== collectionId ? body?.id : undefined);
         const updated = removeItemFromCollection(collectionId, {
           kind: body?.kind || item.kind || 'screen',
-          id: body?.id || body?.itemId || item.id
+          id: itemId
         });
         if (!updated) return sendJson(res, 404, { error: `Collection not found: ${collectionId}` });
         return sendJson(res, 200, updated);
