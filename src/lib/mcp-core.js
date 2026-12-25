@@ -9,6 +9,12 @@ import {
   getCollectionContents,
   addComment
 } from './store.js';
+import {
+  getApprovedCommunityScreens,
+  listSubmissions,
+  createSubmission,
+  reviewSubmission
+} from './submissions.js';
 
 export const MCP_PROTOCOL_VERSION = '2025-03-26';
 const SUPPORTED_VERSIONS = new Set(['2025-03-26', '2024-11-05']);
@@ -188,6 +194,51 @@ export const MCP_TOOLS = [
       },
       required: ['collectionId', 'text']
     }
+  },
+  {
+    name: 'submit_screen',
+    description: 'Submit a community UI screenshot/screen to the OpenBin pending vetting queue.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string' },
+        app: { type: 'string' },
+        category: { type: 'string' },
+        platform: { type: 'string', enum: ['web', 'ios', 'android'] },
+        screenType: { type: 'string' },
+        theme: { type: 'string', enum: ['dark', 'light'] },
+        sourceUrl: { type: 'string' },
+        imageUrl: { type: 'string' },
+        imageData: { type: 'string' },
+        tags: { type: 'array', items: { type: 'string' } },
+        notes: { type: 'string' },
+        submitterName: { type: 'string' }
+      },
+      required: ['title', 'app']
+    }
+  },
+  {
+    name: 'list_submissions',
+    description: 'List community-submitted screens awaiting vetting or already reviewed.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        status: { type: 'string', enum: ['all', 'pending', 'approved', 'rejected'], default: 'pending' }
+      }
+    }
+  },
+  {
+    name: 'review_submission',
+    description: 'Approve, reject, or return a community submission to pending in the vetting queue.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        status: { type: 'string', enum: ['approved', 'rejected', 'pending'] },
+        moderatorNote: { type: 'string' }
+      },
+      required: ['id', 'status']
+    }
   }
 ];
 
@@ -221,12 +272,13 @@ function toolResult(data, isError = false) {
 }
 
 async function runTool(name, args = {}) {
+  const allScreens = [...getApprovedCommunityScreens(), ...SCREENS];
   switch (name) {
     case 'search_screens':
-      return toolResult(searchItems(SCREENS, args));
+      return toolResult(searchItems(allScreens, args));
 
     case 'get_screen': {
-      const item = SCREENS.find((s) => s.id === args.id);
+      const item = allScreens.find((s) => s.id === args.id);
       if (!item) return toolResult({ error: `Screen not found: ${args.id}` }, true);
       return toolResult(item);
     }
@@ -309,6 +361,23 @@ async function runTool(name, args = {}) {
       });
       if (!comment) return toolResult({ error: `Collection not found: ${args.collectionId}` }, true);
       return toolResult(comment);
+    }
+
+    case 'submit_screen': {
+      const created = createSubmission(args);
+      return toolResult({ submission: created, message: 'Submitted to vetting queue.' });
+    }
+
+    case 'list_submissions':
+      return toolResult(listSubmissions(args.status || 'pending'));
+
+    case 'review_submission': {
+      const updated = reviewSubmission(args.id, {
+        status: args.status,
+        moderatorNote: args.moderatorNote || ''
+      });
+      if (!updated) return toolResult({ error: `Submission not found: ${args.id}` }, true);
+      return toolResult({ submission: updated });
     }
 
     default:

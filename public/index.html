@@ -105,6 +105,10 @@
           <span>Collections</span>
           <span class="tab-count" id="count-collections">–</span>
         </button>
+        <button type="button" role="tab" class="nav-tab" data-tab="community" aria-selected="false">
+          <span>Community</span>
+          <span class="tab-count" id="count-community">–</span>
+        </button>
         <button type="button" role="tab" class="nav-tab" data-tab="api" aria-selected="false">
           <span>API &amp; MCP</span>
         </button>
@@ -229,6 +233,139 @@
         <button type="button" class="primary-btn" id="new-collection-btn">+ New Collection</button>
       </div>
       <div class="collections-layout" id="collections-layout"></div>
+    </section>
+
+    <!-- View: Community Uploads & Vetting Queue -->
+    <section class="view" id="view-community" aria-label="Community Uploads and Vetting" hidden>
+      <div class="collections-header">
+        <div>
+          <div class="eyebrow">COMMUNITY-POWERED · VETTED BEFORE PUBLISH</div>
+          <h1>Community Submissions</h1>
+          <p class="subtitle">Upload real iOS, Android, or web screenshots you captured. Every upload enters the vetting queue before appearing in the main Screens gallery.</p>
+        </div>
+      </div>
+
+      <div class="community-subtabs" role="tablist" aria-label="Community views">
+        <button type="button" role="tab" class="community-subtab active" data-community-subtab="submit" aria-selected="true">Upload Screenshot</button>
+        <button type="button" role="tab" class="community-subtab" data-community-subtab="queue" aria-selected="false">
+          Vetting Queue
+          <span class="tab-count" data-queue-count="pending">0</span>
+        </button>
+      </div>
+
+      <!-- Sub-panel: Upload Form -->
+      <div id="community-panel-submit">
+        <form class="submit-card" id="community-submit-form">
+          <div class="upload-dropzone" id="upload-dropzone">
+            <input type="file" id="upload-file-input" accept="image/png,image/jpeg,image/webp" aria-label="Upload screenshot image" />
+            <strong>Drop a PNG, JPEG, or WebP screenshot here</strong>
+            <span>or click to pick from your phone or computer — auto-optimized for fast loading</span>
+          </div>
+
+          <div class="upload-preview-wrap" id="upload-preview-wrap" hidden>
+            <img id="upload-preview-img" alt="Selected screenshot preview" />
+            <div class="upload-preview-bar">
+              <span id="upload-preview-meta"></span>
+              <button type="button" class="ghost-btn sm" id="upload-clear-img">Remove</button>
+            </div>
+          </div>
+
+          <div class="submit-grid">
+            <label class="form-field">
+              <span>Screen Title *</span>
+              <input type="text" id="sub-title" placeholder="e.g. Onboarding Welcome" required maxlength="120" />
+            </label>
+            <label class="form-field">
+              <span>App / Product Name *</span>
+              <input type="text" id="sub-app" placeholder="e.g. Cash App" required maxlength="80" />
+            </label>
+            <label class="form-field">
+              <span>Platform</span>
+              <select id="sub-platform">
+                <option value="ios">iOS</option>
+                <option value="android">Android</option>
+                <option value="web">Web</option>
+              </select>
+            </label>
+            <label class="form-field">
+              <span>Category</span>
+              <select id="sub-category">
+                <option value="Consumer">Consumer</option>
+                <option value="Fintech">Fintech</option>
+                <option value="Social">Social</option>
+                <option value="Productivity">Productivity</option>
+                <option value="AI">AI</option>
+                <option value="SaaS">SaaS</option>
+                <option value="Developer Tools">Developer Tools</option>
+                <option value="E-commerce">E-commerce</option>
+                <option value="Design">Design</option>
+                <option value="Media">Media</option>
+                <option value="Education">Education</option>
+              </select>
+            </label>
+            <label class="form-field">
+              <span>Screen Type</span>
+              <select id="sub-screentype">
+                <option value="Onboarding">Onboarding</option>
+                <option value="Landing">Landing</option>
+                <option value="Login / Signup">Login / Signup</option>
+                <option value="Dashboard">Dashboard</option>
+                <option value="Pricing">Pricing</option>
+                <option value="Paywall">Paywall</option>
+                <option value="Checkout">Checkout</option>
+                <option value="Settings">Settings</option>
+                <option value="Search">Search</option>
+                <option value="Feed">Feed</option>
+                <option value="Profile">Profile</option>
+                <option value="Empty State">Empty State</option>
+                <option value="Chat / Assistant">Chat / Assistant</option>
+              </select>
+            </label>
+            <label class="form-field">
+              <span>Theme</span>
+              <select id="sub-theme">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+              </select>
+            </label>
+            <label class="form-field">
+              <span>Source App / Website URL (optional)</span>
+              <input type="url" id="sub-source-url" placeholder="https://..." />
+            </label>
+            <label class="form-field">
+              <span>Direct Image URL (if not uploading a file)</span>
+              <input type="url" id="sub-image-url" placeholder="https://..." />
+            </label>
+            <label class="form-field">
+              <span>Tags (comma-separated)</span>
+              <input type="text" id="sub-tags" placeholder="mobile, gesture, onboarding" />
+            </label>
+            <label class="form-field">
+              <span>Your Name / Handle (optional)</span>
+              <input type="text" id="sub-author" placeholder="Anonymous" maxlength="60" />
+            </label>
+            <label class="form-field full">
+              <span>UX Notes / Why it works</span>
+              <textarea id="sub-notes" rows="3" placeholder="What makes this screen worth referencing?" maxlength="600"></textarea>
+            </label>
+          </div>
+
+          <button type="submit" class="primary-btn" id="community-submit-btn">Submit for Vetting</button>
+        </form>
+      </div>
+
+      <!-- Sub-panel: Vetting Queue -->
+      <div id="community-panel-queue" hidden>
+        <div class="queue-toolbar">
+          <div class="segmented" role="group" aria-label="Filter submissions by status">
+            <button type="button" class="seg-btn active" data-queue-filter="pending">Pending (<span data-queue-count="pending">0</span>)</button>
+            <button type="button" class="seg-btn" data-queue-filter="approved">Approved (<span data-queue-count="approved">0</span>)</button>
+            <button type="button" class="seg-btn" data-queue-filter="rejected">Rejected (<span data-queue-count="rejected">0</span>)</button>
+            <button type="button" class="seg-btn" data-queue-filter="all">All (<span data-queue-count="total">0</span>)</button>
+          </div>
+        </div>
+        <div class="vet-grid" id="community-queue-list" aria-live="polite"></div>
+      </div>
     </section>
 
     <!-- View: API & MCP & Agent Skill -->

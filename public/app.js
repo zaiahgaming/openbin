@@ -660,13 +660,13 @@ function renderCardHtml(item, { wide = false } = {}) {
   const saved = isItemSaved(item.kind, item.id);
   const blueprint = renderBlueprintSvg(item.layout, item.palette, item.theme, item.title, item.app);
   const typeLabel = item.screenType || item.sectionType || item.category || '';
-  const hasShot = isExternalHttpUrl(item.screenshotUrl);
+  const hasShot = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(String(item.screenshotUrl || '').trim()) || isExternalHttpUrl(item.screenshotUrl);
 
   return `
     <article class="card" data-open-kind="${esc(item.kind)}" data-open-id="${esc(item.id)}" tabindex="0" role="button" aria-label="Inspect ${esc(item.title)} from ${esc(item.app)}">
       <div class="card-media${wide ? ' wide' : ''}${mode === 'blueprint' ? ' mode-blueprint' : ''}" data-media-key="${esc(key)}">
         <div class="card-blueprint">${blueprint}</div>
-        ${hasShot ? `<img class="card-shot" src="${esc(safeUrl(item.screenshotUrl))}" alt="${esc(item.title)} — ${esc(item.app)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` : ''}
+        ${hasShot ? `<img class="card-shot" src="${esc(hasShot && String(item.screenshotUrl).startsWith('data:image/') ? item.screenshotUrl : safeUrl(item.screenshotUrl))}" alt="${esc(item.title)} — ${esc(item.app)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` : ''}
         <div class="card-overlay-top">
           <div class="card-mode-toggle" role="group" aria-label="Preview mode">
             <button type="button" class="card-mode-btn${mode === 'live' ? ' active' : ''}" data-card-mode="live" data-key="${esc(key)}">Live</button>
@@ -688,6 +688,7 @@ function renderCardHtml(item, { wide = false } = {}) {
         </div>
         <div class="card-meta-row">
           <div class="badge-group">
+            ${item.community ? `<span class="badge badge-community">Community</span>` : ''}
             ${typeLabel ? `<span class="badge">${esc(typeLabel)}</span>` : ''}
             <span class="badge">${esc(item.theme || 'dark')}</span>
           </div>
@@ -1492,7 +1493,9 @@ curl "${origin}/api/openapi.json"`;
 /* ============================================================
    Navigation & View Switching
    ============================================================ */
-const VALID_TABS = ['screens', 'flows', 'sections', 'inspector', 'collections', 'api'];
+const VALID_TABS = ['screens', 'flows', 'sections', 'inspector', 'collections', 'community', 'api'];
+
+let communityApi = null;
 
 function switchTab(tab, pushHash = true) {
   const next = VALID_TABS.includes(tab) ? tab : 'screens';
@@ -1530,6 +1533,8 @@ function renderActiveView() {
     renderGallery(state.tab);
   } else if (state.tab === 'collections') {
     renderCollections();
+  } else if (state.tab === 'community') {
+    communityApi?.refreshCounts();
   }
 }
 
@@ -1758,6 +1763,16 @@ function init() {
   initTheme();
   wireEvents();
   initApiDocs();
+  communityApi = initCommunity({
+    apiFetch,
+    showToast,
+    esc,
+    safeUrl,
+    renderBlueprintSvg,
+    onApproved: async () => {
+      await loadLibraryData();
+    }
+  });
   const initialHash = window.location.hash.replace(/^#/, '');
   if (VALID_TABS.includes(initialHash)) {
     switchTab(initialHash, false);

@@ -1,4 +1,5 @@
 import { SCREENS } from '../src/data/index.js';
+import { getApprovedCommunityScreens } from '../src/lib/submissions.js';
 import { searchItems } from '../src/lib/search.js';
 import { formatTokens } from '../src/lib/inspect.js';
 import { handleOptions, sendJson, sendText, getQuery } from '../src/lib/http.js';
@@ -10,9 +11,10 @@ export default async function handler(req, res) {
   }
 
   const q = getQuery(req);
+  const allScreens = [...getApprovedCommunityScreens(), ...SCREENS];
 
   if (q.id) {
-    const item = SCREENS.find((s) => s.id === q.id);
+    const item = allScreens.find((s) => s.id === q.id);
     if (!item) {
       return sendJson(res, 404, { error: `Screen not found: ${q.id}` });
     }
@@ -30,6 +32,6 @@ export default async function handler(req, res) {
     return sendJson(res, 200, item, { 'Cache-Control': 'public, max-age=300' });
   }
 
-  const result = searchItems(SCREENS, q);
-  return sendJson(res, 200, result, { 'Cache-Control': 'public, max-age=60' });
+  const result = searchItems(allScreens, q);
+  return sendJson(res, 200, result, { 'Cache-Control': 'no-cache' });
 }

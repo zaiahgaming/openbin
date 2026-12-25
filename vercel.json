@@ -33,6 +33,7 @@
     { "source": "/api/sections/:id", "destination": "/api/sections?id=:id" },
     { "source": "/api/collections/:id/contents", "destination": "/api/collections?id=:id&action=contents" },
     { "source": "/api/collections/:id", "destination": "/api/collections?id=:id" },
+    { "source": "/api/submissions/:id", "destination": "/api/submissions?id=:id" },
     { "source": "/mcp", "destination": "/api/mcp" },
     { "source": "/api/openapi.json", "destination": "/api/openapi" },
     { "source": "/openapi.json", "destination": "/api/openapi" },

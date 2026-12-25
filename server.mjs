@@ -13,6 +13,7 @@ import collectionsHandler from './api/collections.js';
 import tokensHandler from './api/tokens.js';
 import openapiHandler from './api/openapi.js';
 import mcpHandler from './api/mcp.js';
+import submissionsHandler from './api/submissions.js';
 import { sendJson, setCors } from './src/lib/http.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -28,6 +29,7 @@ const API_ROUTES = new Map([
   ['/api/search', searchHandler],
   ['/api/inspect', inspectHandler],
   ['/api/collections', collectionsHandler],
+  ['/api/submissions', submissionsHandler],
   ['/api/tokens', tokensHandler],
   ['/api/openapi', openapiHandler],
   ['/api/openapi.json', openapiHandler],
