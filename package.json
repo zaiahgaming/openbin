@@ -1,0 +1,31 @@
+{
+  "name": "openbin",
+  "version": "1.0.0",
+  "description": "Free, open, zero-API-key Mobbin alternative — searchable UI screens, flows, sections, live URL token inspector, REST API, Streamable HTTP MCP server, stdio MCP server, and Agent Skill.",
+  "type": "module",
+  "main": "server.mjs",
+  "bin": {
+    "openbin-mcp": "./mcp-server.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "mcp": "node mcp-server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mobbin-alternative",
+    "ui-inspiration",
+    "design-reference",
+    "mcp",
+    "model-context-protocol",
+    "design-tokens",
+    "agent-skill",
+    "zero-api-key"
+  ],
+  "license": "MIT"
+}

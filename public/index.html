@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenBin — Free, Open UI Design Reference Library</title>
+  <meta name="description" content="Mobbin-grade UI design reference library with zero API keys. Browse curated screens, flows, sections, inspect any live URL, export design tokens, and connect via REST API or MCP." />
+  <meta name="color-scheme" content="dark" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('openbin-theme');
+        var scheme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = scheme;
+        document.documentElement.dataset.theme = scheme;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2309090b'/%3E%3Crect x='6' y='8' width='14' height='16' rx='3.5' fill='%236366f1' opacity='0.55'/%3E%3Crect x='12' y='8' width='14' height='16' rx='3.5' fill='%23fafafa'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Navigation Bar -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <a href="#screens" class="brand" id="brand-link" aria-label="OpenBin Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <rect x="2" y="4" width="14" height="20" rx="4" fill="currentColor" opacity="0.28"/>
+            <rect x="10" y="4" width="16" height="20" rx="4" fill="currentColor"/>
+            <rect x="14" y="9" width="8" height="2.4" rx="1.2" fill="var(--bg)"/>
+            <rect x="14" y="14" width="5.5" height="2.4" rx="1.2" fill="var(--bg)" opacity="0.65"/>
+          </svg>
+        </span>
+        <span class="brand-name">OpenBin</span>
+        <span class="brand-badge">OSS</span>
+      </a>
+
+      <!-- Global Search -->
+      <div class="search-wrap" role="search">
+        <svg class="search-icon" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <circle cx="9" cy="9" r="6"/>
+          <path d="m13.5 13.5 3.5 3.5" stroke-linecap="round"/>
+        </svg>
+        <input
+          id="global-search"
+          type="search"
+          placeholder="Search screens, apps, flows, patterns..."
+          aria-label="Search OpenBin"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <kbd class="search-kbd" aria-hidden="true">⌘K</kbd>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="topbar-actions">
+        <a href="#api" class="pill-link hide-mobile" id="zero-key-pill" title="0 API keys required">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>0 Keys · MCP</span>
+        </a>
+        <button
+          type="button"
+          id="theme-toggle"
+          class="icon-btn theme-toggle"
+          aria-label="Toggle color theme"
+          title="Toggle Dark / Light theme"
+        >
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs Strip -->
+    <nav class="nav-tabs" aria-label="Primary navigation">
+      <div class="nav-tabs-inner" role="tablist">
+        <button type="button" role="tab" class="nav-tab active" data-tab="screens" aria-selected="true">
+          <span>Screens</span>
+          <span class="tab-count" id="count-screens">–</span>
+        </button>
+        <button type="button" role="tab" class="nav-tab" data-tab="flows" aria-selected="false">
+          <span>Flows</span>
+          <span class="tab-count" id="count-flows">–</span>
+        </button>
+        <button type="button" role="tab" class="nav-tab" data-tab="sections" aria-selected="false">
+          <span>Sections</span>
+          <span class="tab-count" id="count-sections">–</span>
+        </button>
+        <button type="button" role="tab" class="nav-tab" data-tab="inspector" aria-selected="false">
+          <span>Live Inspector</span>
+        </button>
+        <button type="button" role="tab" class="nav-tab" data-tab="collections" aria-selected="false">
+          <span>Collections</span>
+          <span class="tab-count" id="count-collections">–</span>
+        </button>
+        <button type="button" role="tab" class="nav-tab" data-tab="api" aria-selected="false">
+          <span>API &amp; MCP</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main" id="main-content">
+    <!-- Filter Ribbon (shown on Screens / Flows / Sections tabs) -->
+    <section class="filter-ribbon" id="filter-ribbon" aria-label="Filters">
+      <div class="filter-row">
+        <div class="filter-group" role="group" aria-label="Platform">
+          <div class="segmented" id="filter-platform">
+            <button type="button" class="seg-btn active" data-platform="">All</button>
+            <button type="button" class="seg-btn" data-platform="web">Web</button>
+            <button type="button" class="seg-btn" data-platform="ios">iOS</button>
+            <button type="button" class="seg-btn" data-platform="android">Android</button>
+          </div>
+        </div>
+
+        <div class="filter-group" role="group" aria-label="Theme">
+          <div class="segmented" id="filter-theme">
+            <button type="button" class="seg-btn active" data-theme-filter="">All</button>
+            <button type="button" class="seg-btn" data-theme-filter="dark">Dark</button>
+            <button type="button" class="seg-btn" data-theme-filter="light">Light</button>
+          </div>
+        </div>
+
+        <label class="select-pill">
+          <span class="sr-only">Category</span>
+          <select id="filter-category" aria-label="Filter by category">
+            <option value="">All Categories</option>
+          </select>
+        </label>
+
+        <label class="select-pill">
+          <span class="sr-only">Type</span>
+          <select id="filter-type" aria-label="Filter by type">
+            <option value="">All Types</option>
+          </select>
+        </label>
+
+        <label class="select-pill">
+          <span class="sr-only">Sort</span>
+          <select id="filter-sort" aria-label="Sort items">
+            <option value="popular">Sort: Popular</option>
+            <option value="recent">Sort: Recent</option>
+            <option value="az">Sort: A–Z</option>
+          </select>
+        </label>
+
+        <div class="filter-right">
+          <div class="segmented" id="global-preview-mode" role="group" aria-label="Default preview mode">
+            <button type="button" class="seg-btn active" data-mode="live" title="Prefer live screenshots with instant blueprint fallback">Live</button>
+            <button type="button" class="seg-btn" data-mode="blueprint" title="Architectural wireframe blueprints">Blueprint</button>
+          </div>
+          <span class="results-badge" id="results-count" aria-live="polite">0 items</span>
+          <button type="button" class="ghost-btn hidden" id="clear-filters-btn">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- View: Screens Gallery -->
+    <section class="view active" id="view-screens" aria-label="Screens Gallery">
+      <div class="gallery-grid" id="grid-screens"></div>
+    </section>
+
+    <!-- View: Flows Gallery -->
+    <section class="view" id="view-flows" aria-label="Flows Gallery" hidden>
+      <div class="flows-grid" id="grid-flows"></div>
+    </section>
+
+    <!-- View: Sections Gallery -->
+    <section class="view" id="view-sections" aria-label="Sections Gallery" hidden>
+      <div class="sections-grid" id="grid-sections"></div>
+    </section>
+
+    <!-- View: Live URL Inspector -->
+    <section class="view" id="view-inspector" aria-label="Live URL Inspector" hidden>
+      <div class="panel-hero">
+        <div class="eyebrow">ZERO API KEYS · LIVE DOM &amp; VISUAL EXTRACTION</div>
+        <h1>Inspect any public website</h1>
+        <p class="subtitle">Extract desktop &amp; mobile screenshots, typography, color palette, heading outline, and copy-ready <code>:root</code> CSS design tokens in seconds.</p>
+
+        <form class="inspect-form" id="inspect-form">
+          <div class="inspect-input-wrap">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <circle cx="10" cy="10" r="8"/>
+              <path d="M2 10h16M10 2a14 14 0 0 1 0 16M10 2a14 14 0 0 0 0 16"/>
+            </svg>
+            <input
+              type="text"
+              id="inspect-url-input"
+              placeholder="https://linear.app"
+              aria-label="Website URL to inspect"
+              required
+            />
+          </div>
+          <button type="submit" class="primary-btn" id="inspect-submit-btn">Inspect URL</button>
+        </form>
+
+        <div class="quick-chips" aria-label="Quick try websites">
+          <span class="quick-label">Try:</span>
+          <button type="button" class="chip-btn" data-inspect-url="https://linear.app">linear.app</button>
+          <button type="button" class="chip-btn" data-inspect-url="https://stripe.com">stripe.com</button>
+          <button type="button" class="chip-btn" data-inspect-url="https://vercel.com">vercel.com</button>
+          <button type="button" class="chip-btn" data-inspect-url="https://raycast.com">raycast.com</button>
+          <button type="button" class="chip-btn" data-inspect-url="https://supabase.com">supabase.com</button>
+        </div>
+      </div>
+
+      <div id="inspect-results" class="inspect-results" aria-live="polite"></div>
+    </section>
+
+    <!-- View: Collections -->
+    <section class="view" id="view-collections" aria-label="Collections" hidden>
+      <div class="collections-header">
+        <div>
+          <h1>Collections</h1>
+          <p class="subtitle">Organize screens, flows, and sections into moodboards with team critique comments.</p>
+        </div>
+        <button type="button" class="primary-btn" id="new-collection-btn">+ New Collection</button>
+      </div>
+      <div class="collections-layout" id="collections-layout"></div>
+    </section>
+
+    <!-- View: API & MCP & Agent Skill -->
+    <section class="view" id="view-api" aria-label="API, MCP and Agent Skill" hidden>
+      <div class="panel-hero api-hero">
+        <div class="zero-key-banner">
+          <span class="status-dot" aria-hidden="true"></span>
+          0 API Keys Required · Open CORS · Free Forever
+        </div>
+        <h1>Build &amp; connect with OpenBin</h1>
+        <p class="subtitle">Query the entire design reference library via REST API, connect AI coding agents through remote or local MCP, or install the OpenBin Agent Skill.</p>
+        <div class="api-base-bar">
+          <span class="api-base-label">Live Base URL</span>
+          <code id="api-base-url">—</code>
+          <button type="button" class="ghost-btn sm" id="copy-base-url-btn">Copy</button>
+        </div>
+      </div>
+
+      <div class="api-grid">
+        <!-- Remote MCP -->
+        <article class="code-card">
+          <div class="code-card-head">
+            <div>
+              <h2>Remote Streamable HTTP MCP</h2>
+              <p>Connect Claude, Cursor, Antigravity, or VS Code with zero local setup.</p>
+            </div>
+            <button type="button" class="ghost-btn sm copy-snippet-btn" data-target="snippet-remote-mcp">Copy</button>
+          </div>
+          <pre><code id="snippet-remote-mcp"></code></pre>
+        </article>
+
+        <!-- Local stdio MCP -->
+        <article class="code-card">
+          <div class="code-card-head">
+            <div>
+              <h2>Local stdio MCP Server</h2>
+              <p>Download and run locally over stdio with Node.js 18+.</p>
+            </div>
+            <div class="btn-row">
+              <a href="/mcp-server.mjs" download class="ghost-btn sm">Download .mjs</a>
+              <button type="button" class="ghost-btn sm copy-snippet-btn" data-target="snippet-local-mcp">Copy</button>
+            </div>
+          </div>
+          <pre><code id="snippet-local-mcp"></code></pre>
+        </article>
+
+        <!-- REST API curl -->
+        <article class="code-card span-2">
+          <div class="code-card-head">
+            <div>
+              <h2>REST API Examples</h2>
+              <p>Open CORS JSON endpoints. No auth headers, no rate-limit paywalls.</p>
+            </div>
+            <div class="btn-row">
+              <a href="/api/openapi.json" target="_blank" rel="noopener noreferrer" class="ghost-btn sm">OpenAPI Spec</a>
+              <button type="button" class="ghost-btn sm copy-snippet-btn" data-target="snippet-curl">Copy</button>
+            </div>
+          </div>
+          <pre><code id="snippet-curl"></code></pre>
+        </article>
+
+        <!-- Agent Skill -->
+        <article class="code-card span-2 skill-card">
+          <div class="code-card-head">
+            <div>
+              <h2>Agent Skill (<code>skill.md</code>)</h2>
+              <p>Give any AI agent instant mastery over OpenBin search, live URL inspection, and token extraction.</p>
+            </div>
+            <div class="btn-row">
+              <a href="/skill.md" target="_blank" rel="noopener noreferrer" class="ghost-btn sm">View skill.md</a>
+              <a href="/skill.md" download="SKILL.md" class="primary-btn sm">Download Skill</a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Mini API Explorer -->
+      <section class="explorer-card" aria-label="Mini API Explorer">
+        <div class="explorer-head">
+          <div>
+            <h2>Mini API Explorer</h2>
+            <p>Execute live read requests directly against this OpenBin instance.</p>
+          </div>
+          <span class="explorer-status" id="explorer-status">Ready</span>
+        </div>
+        <div class="explorer-controls">
+          <label class="select-pill flex-1">
+            <span class="sr-only">Endpoint</span>
+            <select id="explorer-endpoint">
+              <option value="/api/screens?limit=6">GET /api/screens?limit=6</option>
+              <option value="/api/flows?limit=4">GET /api/flows?limit=4</option>
+              <option value="/api/sections?limit=6">GET /api/sections?limit=6</option>
+              <option value="/api/search?q=pricing">GET /api/search?q=pricing</option>
+              <option value="/api/inspect?url=https://linear.app">GET /api/inspect?url=https://linear.app</option>
+              <option value="/api/tokens?format=css">GET /api/tokens?format=css</option>
+              <option value="/api/collections">GET /api/collections</option>
+              <option value="/api/openapi.json">GET /api/openapi.json</option>
+            </select>
+          </label>
+          <input
+            type="text"
+            id="explorer-custom-path"
+            class="explorer-input"
+            placeholder="/api/screens?limit=6"
+            aria-label="Request path"
+          />
+          <button type="button" class="primary-btn" id="explorer-try-btn">Try It</button>
+          <button type="button" class="ghost-btn" id="explorer-copy-btn">Copy JSON</button>
+        </div>
+        <pre class="explorer-output"><code id="explorer-output-code">// Click "Try It" to fetch live JSON from OpenBin…</code></pre>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>OpenBin · Open-source UI reference library</span>
+      <span class="footer-links">
+        <a href="#api">REST API</a>
+        <a href="/api/openapi.json" target="_blank" rel="noopener noreferrer">OpenAPI</a>
+        <a href="/skill.md" target="_blank" rel="noopener noreferrer">Agent Skill</a>
+      </span>
+    </div>
+  </footer>
+
+  <!-- Screen / Section Inspector Modal -->
+  <dialog id="inspector-dialog" class="modal modal-wide" closedby="any" aria-labelledby="inspector-dialog-title">
+    <div class="modal-shell">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-app-row" id="insp-app-row"></div>
+          <h2 id="inspector-dialog-title">Screen Inspector</h2>
+        </div>
+        <div class="modal-header-actions">
+          <a id="insp-live-link" href="#" target="_blank" rel="noopener noreferrer" class="ghost-btn sm">
+            Open Live Site ↗
+          </a>
+          <button type="button" class="icon-btn" id="insp-close-btn" aria-label="Close inspector">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body inspector-split">
+        <!-- Left Preview Pane -->
+        <div class="inspector-preview-pane">
+          <div class="preview-toolbar">
+            <div class="segmented" id="insp-preview-switch">
+              <button type="button" class="seg-btn active" data-insp-mode="live">Live Screenshot</button>
+              <button type="button" class="seg-btn" data-insp-mode="blueprint">Blueprint SVG</button>
+            </div>
+            <span class="meta-chip" id="insp-dimensions">Desktop · 1200×800</span>
+          </div>
+          <div class="inspector-stage" id="insp-stage"></div>
+          <div class="inspector-notes-box" id="insp-layout-notes"></div>
+        </div>
+
+        <!-- Right Details Pane -->
+        <aside class="inspector-details-pane" id="insp-details"></aside>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Interactive Flow Step Timeline Modal -->
+  <dialog id="flow-dialog" class="modal modal-wide" closedby="any" aria-labelledby="flow-dialog-title">
+    <div class="modal-shell">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-app-row" id="flow-app-row"></div>
+          <h2 id="flow-dialog-title">Flow Timeline</h2>
+        </div>
+        <div class="modal-header-actions">
+          <div class="segmented" id="flow-preview-switch">
+            <button type="button" class="seg-btn active" data-flow-mode="live">Live</button>
+            <button type="button" class="seg-btn" data-flow-mode="blueprint">Blueprint</button>
+          </div>
+          <button type="button" class="icon-btn" id="flow-close-btn" aria-label="Close flow modal">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body flow-modal-body" id="flow-modal-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Create Collection Modal -->
+  <dialog id="collection-dialog" class="modal modal-sm" closedby="any" aria-labelledby="collection-dialog-title">
+    <form class="modal-shell" id="collection-form">
+      <div class="modal-header">
+        <h2 id="collection-dialog-title">New Collection</h2>
+        <button type="button" class="icon-btn" id="collection-close-btn" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body form-stack">
+        <label class="field">
+          <span>Collection name</span>
+          <input type="text" id="collection-name-input" placeholder="e.g. SaaS Pricing Inspiration" required maxlength="80" />
+        </label>
+        <label class="field">
+          <span>Description</span>
+          <textarea id="collection-desc-input" rows="3" placeholder="What ties these references together?" maxlength="280"></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="button" class="ghost-btn" id="collection-cancel-btn">Cancel</button>
+          <button type="submit" class="primary-btn">Create Collection</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast Notification Region -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Access-Control-Allow-Methods", "value": "GET, POST, PUT, PATCH, DELETE, OPTIONS" },
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, Accept, Mcp-Session-Id, Last-Event-ID" },
+        { "key": "Access-Control-Expose-Headers", "value": "Mcp-Session-Id" }
+      ]
+    },
+    {
+      "source": "/skill.md",
+      "headers": [
+        { "key": "Content-Type", "value": "text/markdown; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/mcp-server.mjs",
+      "headers": [
+        { "key": "Content-Type", "value": "text/javascript; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/api/screens/:id", "destination": "/api/screens?id=:id" },
+    { "source": "/api/flows/:id", "destination": "/api/flows?id=:id" },
+    { "source": "/api/sections/:id", "destination": "/api/sections?id=:id" },
+    { "source": "/api/collections/:id/contents", "destination": "/api/collections?id=:id&action=contents" },
+    { "source": "/api/collections/:id", "destination": "/api/collections?id=:id" },
+    { "source": "/mcp", "destination": "/api/mcp" },
+    { "source": "/openapi.json", "destination": "/api/openapi" },
+    { "source": "/((?!api/|mcp|skill\\.md|mcp-server\\.mjs|openapi\\.json|.*\\..*).*)", "destination": "/index.html" }
+  ]
+}
