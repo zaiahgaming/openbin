@@ -55,9 +55,17 @@ function formatDate(iso) {
 }
 
 function avatarColor(name = '', palette = []) {
-  const accent = (palette || []).find((c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) && c.toLowerCase() !== '#000000' && c.toLowerCase() !== '#ffffff');
+  const isReadableBg = (hex) => {
+    if (typeof hex !== 'string' || !/^#[0-9a-f]{6}$/i.test(hex)) return false;
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return lum >= 0.12 && lum <= 0.68;
+  };
+  const accent = (palette || []).find(isReadableBg);
   if (accent) return accent;
-  const colors = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6'];
+  const colors = ['#6366f1', '#0ea5e9', '#10b981', '#d97706', '#db2777', '#7c3aed', '#0d9488'];
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
   return colors[hash % colors.length];
