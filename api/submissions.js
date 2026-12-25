@@ -5,7 +5,7 @@ import {
   reviewSubmission,
   deleteSubmission,
   getSubmissionCounts,
-  isBlobEnabled
+  getActiveStorageMode
 } from '../src/lib/submissions.js';
 import { handleOptions, sendJson, getQuery, parseBody } from '../src/lib/http.js';
 
@@ -51,14 +51,14 @@ export default async function handler(req, res) {
         const status = action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : 'pending';
         const updated = await reviewSubmission(id, { status, moderatorNote: body?.moderatorNote || '' });
         if (!updated) return sendJson(res, 404, { error: `Submission not found: ${id}` });
-        return sendJson(res, 200, { submission: updated, counts: await getSubmissionCounts(), storage: isBlobEnabled() ? 'vercel-blob' : 'local-tmp' });
+        return sendJson(res, 200, { submission: updated, counts: await getSubmissionCounts(), storage: getActiveStorageMode() });
       }
 
       const created = await createSubmission(body || {});
       return sendJson(res, 201, {
         submission: created,
         counts: await getSubmissionCounts(),
-        storage: isBlobEnabled() ? 'vercel-blob' : 'local-tmp',
+        storage: getActiveStorageMode(),
         message: 'Submitted to the persistent vetting queue!'
       });
     }
@@ -75,7 +75,7 @@ export default async function handler(req, res) {
         moderatorNote: body?.moderatorNote || ''
       });
       if (!updated) return sendJson(res, 404, { error: `Submission not found: ${id}` });
-      return sendJson(res, 200, { submission: updated, counts: await getSubmissionCounts(), storage: isBlobEnabled() ? 'vercel-blob' : 'local-tmp' });
+      return sendJson(res, 200, { submission: updated, counts: await getSubmissionCounts(), storage: getActiveStorageMode() });
     }
 
     if (req.method === 'DELETE') {
@@ -86,7 +86,7 @@ export default async function handler(req, res) {
       if (!id) return sendJson(res, 400, { error: 'Submission id is required.' });
       const ok = await deleteSubmission(id);
       if (!ok) return sendJson(res, 404, { error: `Submission not found: ${id}` });
-      return sendJson(res, 200, { deleted: true, id, counts: await getSubmissionCounts(), storage: isBlobEnabled() ? 'vercel-blob' : 'local-tmp' });
+      return sendJson(res, 200, { deleted: true, id, counts: await getSubmissionCounts(), storage: getActiveStorageMode() });
     }
 
     return sendJson(res, 405, { error: 'Method not allowed' });

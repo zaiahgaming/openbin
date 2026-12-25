@@ -78,6 +78,38 @@ export function initCommunity({ apiFetch, showToast, esc, safeUrl, renderBluepri
   const clearImgBtn = document.getElementById('upload-clear-img');
   const form = document.getElementById('community-submit-form');
   const submitBtn = document.getElementById('community-submit-btn');
+  const storagePill = document.getElementById('mod-storage-pill');
+  const modKeyInput = document.getElementById('mod-key-input');
+  const modKeySaveBtn = document.getElementById('mod-key-save-btn');
+  let moderatorKey = '';
+  try {
+    moderatorKey = localStorage.getItem('openbin-mod-key') || '';
+  } catch {
+    moderatorKey = '';
+  }
+
+  function syncModKeyUI() {
+    if (modKeyInput) {
+      modKeyInput.value = moderatorKey;
+      modKeyInput.placeholder = moderatorKey ? 'Passcode saved' : 'Moderator passcode...';
+    }
+    if (modKeySaveBtn) {
+      modKeySaveBtn.textContent = moderatorKey ? 'Update' : 'Unlock';
+    }
+  }
+  syncModKeyUI();
+
+  modKeySaveBtn?.addEventListener('click', () => {
+    moderatorKey = (modKeyInput?.value || '').trim();
+    try {
+      if (moderatorKey) localStorage.setItem('openbin-mod-key', moderatorKey);
+      else localStorage.removeItem('openbin-mod-key');
+    } catch {
+      // ignore storage errors
+    }
+    syncModKeyUI();
+    showToast(moderatorKey ? 'Moderator passcode saved for this browser' : 'Moderator passcode cleared');
+  });
 
   function updateCountsUI(nextCounts) {
     if (nextCounts) counts = nextCounts;
@@ -110,6 +142,11 @@ export function initCommunity({ apiFetch, showToast, esc, safeUrl, renderBluepri
     try {
       const data = await apiFetch(`/api/submissions?status=${encodeURIComponent(queueFilter)}`);
       items = Array.isArray(data?.items) ? data.items : [];
+      if (storagePill && data?.storage) {
+        storagePill.textContent = data.moderatorKeyRequired
+          ? `${data.storage} · Key required`
+          : `${data.storage}`;
+      }
       updateCountsUI(data?.counts);
       renderQueue();
     } catch (err) {
@@ -305,14 +342,19 @@ export function initCommunity({ apiFetch, showToast, esc, safeUrl, renderBluepri
     const moderatorNote = noteEl?.value?.trim() || '';
 
     btn.disabled = true;
+    const modHeaders = moderatorKey ? { 'x-moderator-key': moderatorKey } : {};
     try {
       if (action === 'delete') {
-        const res = await apiFetch(`/api/submissions?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+        const res = await apiFetch(`/api/submissions?id=${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: modHeaders
+        });
         updateCountsUI(res?.counts);
         showToast('Submission deleted');
       } else {
         const res = await apiFetch('/api/submissions', {
           method: 'POST',
+          headers: modHeaders,
           body: JSON.stringify({ action, id, moderatorNote })
         });
         updateCountsUI(res?.counts);

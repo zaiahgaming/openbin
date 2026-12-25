@@ -378,6 +378,11 @@
             <button type="button" class="seg-btn" data-queue-filter="rejected">Rejected (<span data-queue-count="rejected">0</span>)</button>
             <button type="button" class="seg-btn" data-queue-filter="all">All (<span data-queue-count="total">0</span>)</button>
           </div>
+          <div class="mod-key-bar" id="mod-key-bar">
+            <span class="mod-storage-pill" id="mod-storage-pill">Checking storage…</span>
+            <input type="password" id="mod-key-input" placeholder="Moderator passcode..." aria-label="Moderator passcode" autocomplete="off" />
+            <button type="button" class="ghost-btn sm" id="mod-key-save-btn">Unlock</button>
+          </div>
         </div>
         <div class="vet-grid" id="community-queue-list" aria-live="polite"></div>
       </div>

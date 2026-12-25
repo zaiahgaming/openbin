@@ -4,11 +4,13 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { put, list, del } from '@vercel/blob';
 import { buildScreenshotUrl } from './constants.js';
+import { isR2Enabled, r2PutObject, r2DeleteObject } from './r2.js';
+import { isSupabaseEnabled, supabaseRequest } from './supabase.js';
 
 const STORE_FILE = path.join(os.tmpdir(), 'openbin-submissions.json');
 const SUBMISSIONS_PREFIX = 'submissions/';
 const UPLOADS_PREFIX = 'uploads/';
-const MAX_IMAGE_DATA_LENGTH = 5_500_000; // ~4 MB raw image (uploaded as real binary to Vercel Blob)
+const MAX_IMAGE_DATA_LENGTH = 5_500_000; // ~4 MB raw image
 const ALLOWED_PLATFORMS = new Set(['web', 'ios', 'android']);
 const ALLOWED_THEMES = new Set(['dark', 'light']);
 const ALLOWED_STATUSES = new Set(['pending', 'approved', 'rejected']);
@@ -17,6 +19,13 @@ let memoryState = null;
 
 export function isBlobEnabled() {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+}
+
+export function getActiveStorageMode() {
+  const db = isSupabaseEnabled() ? 'supabase' : isBlobEnabled() ? 'vercel-blob' : 'local-tmp';
+  const img = isR2Enabled() ? 'r2' : isBlobEnabled() ? 'vercel-blob' : 'inline';
+  if (db === 'supabase') return `supabase+${img}`;
+  return db;
 }
 
 function sanitizeText(val, max = 160) {
@@ -99,8 +108,9 @@ function buildStarterSample() {
     imageData: '',
     imageUrl: '',
     imageBlobUrl: '',
+    imageKey: '',
     submitterName: 'OpenBin Starter Queue',
-    notes: 'Sample pending submission — approve or reject to test the persistent Vercel Blob vetting workflow.',
+    notes: 'Sample pending submission — approve or reject to test the community vetting workflow.',
     moderatorNote: '',
     createdAt: now,
     reviewedAt: null
@@ -108,7 +118,70 @@ function buildStarterSample() {
 }
 
 // ============================================================
-// Local /tmp fallback (when BLOB_READ_WRITE_TOKEN is unset)
+// Row mapping for Supabase Postgres
+// ============================================================
+function rowToSubmission(r) {
+  if (!r) return null;
+  return {
+    id: r.id,
+    status: r.status || 'pending',
+    title: r.title,
+    app: r.app,
+    appUrl: r.app_url || '',
+    sourceUrl: r.source_url || '',
+    category: r.category || 'Consumer',
+    platform: r.platform || 'ios',
+    screenType: r.screen_type || 'Landing',
+    theme: r.theme || 'dark',
+    elements: Array.isArray(r.elements) ? r.elements : [],
+    tags: Array.isArray(r.tags) ? r.tags : [],
+    layout: r.layout || 'mobile-home',
+    palette: Array.isArray(r.palette) ? r.palette : [],
+    layoutNotes: r.layout_notes || '',
+    uxTakeaways: Array.isArray(r.ux_takeaways) ? r.ux_takeaways : [],
+    imageData: '',
+    imageUrl: r.image_url || '',
+    imageBlobUrl: r.image_blob_url || '',
+    imageKey: r.image_key || '',
+    submitterName: r.submitter_name || 'Community Contributor',
+    notes: r.notes || '',
+    moderatorNote: r.moderator_note || '',
+    createdAt: r.created_at,
+    reviewedAt: r.reviewed_at || null
+  };
+}
+
+function submissionToRow(s) {
+  return {
+    id: s.id,
+    status: s.status,
+    title: s.title,
+    app: s.app,
+    app_url: s.appUrl || '',
+    source_url: s.sourceUrl || '',
+    category: s.category,
+    platform: s.platform,
+    screen_type: s.screenType,
+    theme: s.theme,
+    elements: s.elements || [],
+    tags: s.tags || [],
+    layout: s.layout || 'mobile-home',
+    palette: s.palette || [],
+    layout_notes: s.layoutNotes || '',
+    ux_takeaways: s.uxTakeaways || [],
+    image_url: s.imageUrl || '',
+    image_blob_url: s.imageBlobUrl || '',
+    image_key: s.imageKey || '',
+    submitter_name: s.submitterName || 'Community Contributor',
+    notes: s.notes || '',
+    moderator_note: s.moderatorNote || '',
+    created_at: s.createdAt,
+    reviewed_at: s.reviewedAt || null
+  };
+}
+
+// ============================================================
+// Local /tmp fallback (offline dev / unit tests)
 // ============================================================
 function loadLocalState() {
   if (memoryState) return memoryState;
@@ -138,7 +211,7 @@ function saveLocalState(state) {
 }
 
 // ============================================================
-// Vercel Blob backend (shared across ALL serverless instances!)
+// Vercel Blob backend (fallback when Supabase is unset)
 // ============================================================
 async function readAllBlobSubmissions() {
   const allBlobs = [];
@@ -150,13 +223,11 @@ async function readAllBlobSubmissions() {
   } while (cursor);
 
   if (allBlobs.length === 0) {
-    // Seed 1 sample item once so a brand-new Blob store shows a working queue
     const sample = buildStarterSample();
     await writeBlobSubmission(sample);
     return [sample];
   }
 
-  // Fetch metadata JSON blobs concurrently with small batch cap
   const results = [];
   const batchSize = 16;
   for (let i = 0; i < allBlobs.length; i += batchSize) {
@@ -183,7 +254,7 @@ async function readAllBlobSubmissions() {
 
 async function writeBlobSubmission(submission) {
   const key = `${SUBMISSIONS_PREFIX}${submission.id}.json`;
-  const clean = { ...submission, imageData: '' }; // Never store base64 inside metadata JSON
+  const clean = { ...submission, imageData: '' };
   await put(key, JSON.stringify(clean), {
     access: 'public',
     allowOverwrite: true,
@@ -195,6 +266,10 @@ async function writeBlobSubmission(submission) {
 }
 
 async function getAllSubmissionsInternal() {
+  if (isSupabaseEnabled()) {
+    const rows = await supabaseRequest('submissions?select=*&order=created_at.desc&limit=1000');
+    return Array.isArray(rows) ? rows.map(rowToSubmission) : [];
+  }
   if (isBlobEnabled()) {
     return readAllBlobSubmissions();
   }
@@ -227,7 +302,7 @@ export async function listSubmissions(status = 'all') {
     : submissions;
   const sorted = [...filtered].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   return {
-    storage: isBlobEnabled() ? 'vercel-blob' : 'local-tmp',
+    storage: getActiveStorageMode(),
     total: sorted.length,
     counts: computeCounts(submissions),
     items: sorted
@@ -236,6 +311,10 @@ export async function listSubmissions(status = 'all') {
 
 export async function getSubmission(id) {
   if (!id) return null;
+  if (isSupabaseEnabled()) {
+    const rows = await supabaseRequest(`submissions?select=*&id=eq.${encodeURIComponent(id)}&limit=1`);
+    return rows?.[0] ? rowToSubmission(rows[0]) : null;
+  }
   if (isBlobEnabled()) {
     const submissions = await readAllBlobSubmissions();
     return submissions.find((s) => s.id === id) || null;
@@ -286,10 +365,17 @@ export async function createSubmission(input = {}) {
 
   let imageUrl = rawImageUrl;
   let imageBlobUrl = '';
+  let imageKey = '';
   let imageData = parsedImg ? parsedImg.raw : '';
 
-  if (isBlobEnabled() && parsedImg) {
-    const uploaded = await put(`${UPLOADS_PREFIX}${id}.${parsedImg.ext}`, parsedImg.buffer, {
+  if (parsedImg && isR2Enabled()) {
+    imageKey = `${UPLOADS_PREFIX}${id}.${parsedImg.ext}`;
+    const uploaded = await r2PutObject(imageKey, parsedImg.buffer, { contentType: parsedImg.mime });
+    imageUrl = uploaded.url;
+    imageData = '';
+  } else if (parsedImg && isBlobEnabled()) {
+    imageKey = `${UPLOADS_PREFIX}${id}.${parsedImg.ext}`;
+    const uploaded = await put(imageKey, parsedImg.buffer, {
       access: 'public',
       addRandomSuffix: false,
       allowOverwrite: true,
@@ -298,7 +384,7 @@ export async function createSubmission(input = {}) {
     });
     imageUrl = uploaded.url;
     imageBlobUrl = uploaded.url;
-    imageData = ''; // Stored on Vercel Blob CDN, not in JSON metadata
+    imageData = '';
   }
 
   const submission = {
@@ -323,6 +409,7 @@ export async function createSubmission(input = {}) {
     imageData,
     imageUrl,
     imageBlobUrl,
+    imageKey,
     submitterName: sanitizeText(input.submitterName, 60) || 'Community Contributor',
     notes,
     moderatorNote: '',
@@ -330,6 +417,14 @@ export async function createSubmission(input = {}) {
     reviewedAt: null
   };
 
+  if (isSupabaseEnabled()) {
+    const inserted = await supabaseRequest('submissions', {
+      method: 'POST',
+      body: submissionToRow(submission),
+      prefer: 'return=representation'
+    });
+    return inserted?.[0] ? rowToSubmission(inserted[0]) : submission;
+  }
   if (isBlobEnabled()) {
     return writeBlobSubmission(submission);
   }
@@ -343,6 +438,19 @@ export async function reviewSubmission(id, { status, moderatorNote = '' } = {}) 
   const nextStatus = String(status || '').toLowerCase();
   if (!ALLOWED_STATUSES.has(nextStatus)) {
     throw Object.assign(new Error('Status must be pending, approved, or rejected.'), { statusCode: 400 });
+  }
+
+  if (isSupabaseEnabled()) {
+    const rows = await supabaseRequest(`submissions?id=eq.${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: {
+        status: nextStatus,
+        moderator_note: sanitizeText(moderatorNote, 300),
+        reviewed_at: new Date().toISOString()
+      },
+      prefer: 'return=representation'
+    });
+    return rows?.[0] ? rowToSubmission(rows[0]) : null;
   }
 
   if (isBlobEnabled()) {
@@ -368,12 +476,23 @@ export async function reviewSubmission(id, { status, moderatorNote = '' } = {}) 
 }
 
 export async function deleteSubmission(id) {
+  const existing = await getSubmission(id);
+  if (!existing) return false;
+
+  // Clean up image object if stored in R2 or Vercel Blob
+  if (existing.imageKey && isR2Enabled() && !existing.imageBlobUrl) {
+    await r2DeleteObject(existing.imageKey).catch(() => {});
+  } else if (existing.imageBlobUrl && isBlobEnabled()) {
+    await del([existing.imageBlobUrl]).catch(() => {});
+  }
+
+  if (isSupabaseEnabled()) {
+    await supabaseRequest(`submissions?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+    return true;
+  }
+
   if (isBlobEnabled()) {
-    const existing = await getSubmission(id);
-    if (!existing) return false;
-    const targets = [`${SUBMISSIONS_PREFIX}${id}.json`];
-    if (existing.imageBlobUrl) targets.push(existing.imageBlobUrl);
-    await del(targets);
+    await del([`${SUBMISSIONS_PREFIX}${id}.json`]).catch(() => {});
     return true;
   }
 
@@ -389,7 +508,7 @@ export function submissionToScreen(sub) {
   const isDark = sub.theme === 'dark';
   const primary = sub.palette?.[0] || '#6366f1';
   const secondary = sub.palette?.[1] || '#22d3ee';
-  const screenshotUrl = sub.imageBlobUrl || sub.imageUrl || sub.imageData || (sub.sourceUrl ? buildScreenshotUrl(sub.sourceUrl, {
+  const screenshotUrl = sub.imageUrl || sub.imageBlobUrl || sub.imageData || (sub.sourceUrl ? buildScreenshotUrl(sub.sourceUrl, {
     width: sub.platform === 'web' ? 1200 : 600,
     crop: sub.platform === 'web' ? 800 : 1200
   }) : '');
@@ -434,6 +553,10 @@ export function submissionToScreen(sub) {
 }
 
 export async function getApprovedCommunityScreens() {
+  if (isSupabaseEnabled()) {
+    const rows = await supabaseRequest('submissions?select=*&status=eq.approved&order=reviewed_at.desc&limit=1000');
+    return Array.isArray(rows) ? rows.map((r) => submissionToScreen(rowToSubmission(r))) : [];
+  }
   const submissions = await getAllSubmissionsInternal();
   return submissions
     .filter((s) => s.status === 'approved')

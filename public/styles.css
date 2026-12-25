@@ -2388,3 +2388,37 @@ dialog.modal::backdrop {
   border-color: rgba(239, 68, 68, 0.55);
   background: rgba(239, 68, 68, 0.16);
 }
+
+.mod-key-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mod-storage-pill {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.mod-key-bar input {
+  height: 32px;
+  width: 170px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.mod-key-bar input:focus {
+  outline: none;
+  border-color: var(--accent, #6366f1);
+}
