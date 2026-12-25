@@ -1,4 +1,5 @@
 import { renderBlueprintSvg } from './blueprints.js';
+import { initCommunity } from './community.js';
 
 /* ============================================================
    Security & Utility Helpers

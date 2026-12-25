@@ -247,8 +247,9 @@ function buildCssTokensFromInspect({ palette, fonts, themeColor }) {
   const primary = themeColor || palette[1] || '#111827';
   const secondary = palette[2] || palette[0] || '#6366f1';
   const surface = palette[3] || palette[0] || '#f8fafc';
-  const headingFont = fonts[0] || 'Inter, system-ui, sans-serif';
-  const bodyFont = fonts[1] || fonts[0] || 'Inter, system-ui, sans-serif';
+  const formatFont = (f) => (f.includes(',') ? f : `"${f}", system-ui, sans-serif`);
+  const headingFont = fonts[0] || 'Inter';
+  const bodyFont = fonts[1] || fonts[0] || 'Inter';
 
   const lines = [
     ':root {',
@@ -256,8 +257,8 @@ function buildCssTokensFromInspect({ palette, fonts, themeColor }) {
     `  --color-secondary: ${secondary};`,
     `  --color-background: ${bg};`,
     `  --color-surface: ${surface};`,
-    `  --font-heading: "${headingFont}", system-ui, sans-serif;`,
-    `  --font-body: "${bodyFont}", system-ui, sans-serif;`
+    `  --font-heading: ${formatFont(headingFont)};`,
+    `  --font-body: ${formatFont(bodyFont)};`
   ];
   palette.slice(0, 6).forEach((hex, i) => {
     lines.push(`  --palette-${i + 1}: ${hex};`);

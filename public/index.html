@@ -256,101 +256,116 @@
       <!-- Sub-panel: Upload Form -->
       <div id="community-panel-submit">
         <form class="submit-card" id="community-submit-form">
-          <div class="upload-dropzone" id="upload-dropzone">
-            <input type="file" id="upload-file-input" accept="image/png,image/jpeg,image/webp" aria-label="Upload screenshot image" />
-            <strong>Drop a PNG, JPEG, or WebP screenshot here</strong>
-            <span>or click to pick from your phone or computer — auto-optimized for fast loading</span>
-          </div>
+          <div class="submit-layout">
+            <div class="submit-media-col">
+              <div class="upload-dropzone" id="upload-dropzone">
+                <input type="file" id="upload-file-input" accept="image/png,image/jpeg,image/webp" aria-label="Upload screenshot image" />
+                <div class="upload-icon-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                </div>
+                <strong>Drop a PNG, JPEG, or WebP screenshot</strong>
+                <span>or click to pick from your phone or desktop · auto-compressed</span>
+              </div>
 
-          <div class="upload-preview-wrap" id="upload-preview-wrap" hidden>
-            <img id="upload-preview-img" alt="Selected screenshot preview" />
-            <div class="upload-preview-bar">
-              <span id="upload-preview-meta"></span>
-              <button type="button" class="ghost-btn sm" id="upload-clear-img">Remove</button>
+              <div class="upload-preview-wrap" id="upload-preview-wrap" hidden>
+                <img id="upload-preview-img" alt="Selected screenshot preview" />
+                <div class="upload-preview-bar">
+                  <span id="upload-preview-meta"></span>
+                  <button type="button" class="ghost-btn sm" id="upload-clear-img">Remove</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="submit-fields-col">
+              <div class="submit-grid">
+                <label class="form-field">
+                  <span>Screen Title *</span>
+                  <input type="text" id="sub-title" placeholder="e.g. Onboarding Welcome" required maxlength="120" />
+                </label>
+                <label class="form-field">
+                  <span>App / Product Name *</span>
+                  <input type="text" id="sub-app" placeholder="e.g. Cash App" required maxlength="80" />
+                </label>
+                <label class="form-field">
+                  <span>Platform</span>
+                  <select id="sub-platform">
+                    <option value="ios">iOS</option>
+                    <option value="android">Android</option>
+                    <option value="web">Web</option>
+                  </select>
+                </label>
+                <label class="form-field">
+                  <span>Category</span>
+                  <select id="sub-category">
+                    <option value="Consumer">Consumer</option>
+                    <option value="Fintech">Fintech</option>
+                    <option value="Social">Social</option>
+                    <option value="Productivity">Productivity</option>
+                    <option value="AI">AI</option>
+                    <option value="SaaS">SaaS</option>
+                    <option value="Developer Tools">Developer Tools</option>
+                    <option value="E-commerce">E-commerce</option>
+                    <option value="Design">Design</option>
+                    <option value="Media">Media</option>
+                    <option value="Education">Education</option>
+                  </select>
+                </label>
+                <label class="form-field">
+                  <span>Screen Type</span>
+                  <select id="sub-screentype">
+                    <option value="Onboarding">Onboarding</option>
+                    <option value="Landing">Landing</option>
+                    <option value="Login / Signup">Login / Signup</option>
+                    <option value="Dashboard">Dashboard</option>
+                    <option value="Pricing">Pricing</option>
+                    <option value="Paywall">Paywall</option>
+                    <option value="Checkout">Checkout</option>
+                    <option value="Settings">Settings</option>
+                    <option value="Search">Search</option>
+                    <option value="Feed">Feed</option>
+                    <option value="Profile">Profile</option>
+                    <option value="Empty State">Empty State</option>
+                    <option value="Chat / Assistant">Chat / Assistant</option>
+                  </select>
+                </label>
+                <label class="form-field">
+                  <span>Theme</span>
+                  <select id="sub-theme">
+                    <option value="dark">Dark</option>
+                    <option value="light">Light</option>
+                  </select>
+                </label>
+                <label class="form-field">
+                  <span>Source App / Website URL (optional)</span>
+                  <input type="url" id="sub-source-url" placeholder="https://..." />
+                </label>
+                <label class="form-field">
+                  <span>Direct Image URL (if not uploading a file)</span>
+                  <input type="url" id="sub-image-url" placeholder="https://..." />
+                </label>
+                <label class="form-field">
+                  <span>Tags (comma-separated)</span>
+                  <input type="text" id="sub-tags" placeholder="mobile, gesture, onboarding" />
+                </label>
+                <label class="form-field">
+                  <span>Your Name / Handle (optional)</span>
+                  <input type="text" id="sub-author" placeholder="Anonymous" maxlength="60" />
+                </label>
+                <label class="form-field full">
+                  <span>UX Notes / Why it works</span>
+                  <textarea id="sub-notes" rows="3" placeholder="What makes this screen worth referencing?" maxlength="600"></textarea>
+                </label>
+              </div>
+              <div class="submit-footer-bar">
+                <span class="submit-helper-note">Every upload goes to the Vetting Queue before appearing in Screens.</span>
+                <button type="submit" class="primary-btn" id="community-submit-btn">Submit for Vetting</button>
+              </div>
             </div>
           </div>
-
-          <div class="submit-grid">
-            <label class="form-field">
-              <span>Screen Title *</span>
-              <input type="text" id="sub-title" placeholder="e.g. Onboarding Welcome" required maxlength="120" />
-            </label>
-            <label class="form-field">
-              <span>App / Product Name *</span>
-              <input type="text" id="sub-app" placeholder="e.g. Cash App" required maxlength="80" />
-            </label>
-            <label class="form-field">
-              <span>Platform</span>
-              <select id="sub-platform">
-                <option value="ios">iOS</option>
-                <option value="android">Android</option>
-                <option value="web">Web</option>
-              </select>
-            </label>
-            <label class="form-field">
-              <span>Category</span>
-              <select id="sub-category">
-                <option value="Consumer">Consumer</option>
-                <option value="Fintech">Fintech</option>
-                <option value="Social">Social</option>
-                <option value="Productivity">Productivity</option>
-                <option value="AI">AI</option>
-                <option value="SaaS">SaaS</option>
-                <option value="Developer Tools">Developer Tools</option>
-                <option value="E-commerce">E-commerce</option>
-                <option value="Design">Design</option>
-                <option value="Media">Media</option>
-                <option value="Education">Education</option>
-              </select>
-            </label>
-            <label class="form-field">
-              <span>Screen Type</span>
-              <select id="sub-screentype">
-                <option value="Onboarding">Onboarding</option>
-                <option value="Landing">Landing</option>
-                <option value="Login / Signup">Login / Signup</option>
-                <option value="Dashboard">Dashboard</option>
-                <option value="Pricing">Pricing</option>
-                <option value="Paywall">Paywall</option>
-                <option value="Checkout">Checkout</option>
-                <option value="Settings">Settings</option>
-                <option value="Search">Search</option>
-                <option value="Feed">Feed</option>
-                <option value="Profile">Profile</option>
-                <option value="Empty State">Empty State</option>
-                <option value="Chat / Assistant">Chat / Assistant</option>
-              </select>
-            </label>
-            <label class="form-field">
-              <span>Theme</span>
-              <select id="sub-theme">
-                <option value="dark">Dark</option>
-                <option value="light">Light</option>
-              </select>
-            </label>
-            <label class="form-field">
-              <span>Source App / Website URL (optional)</span>
-              <input type="url" id="sub-source-url" placeholder="https://..." />
-            </label>
-            <label class="form-field">
-              <span>Direct Image URL (if not uploading a file)</span>
-              <input type="url" id="sub-image-url" placeholder="https://..." />
-            </label>
-            <label class="form-field">
-              <span>Tags (comma-separated)</span>
-              <input type="text" id="sub-tags" placeholder="mobile, gesture, onboarding" />
-            </label>
-            <label class="form-field">
-              <span>Your Name / Handle (optional)</span>
-              <input type="text" id="sub-author" placeholder="Anonymous" maxlength="60" />
-            </label>
-            <label class="form-field full">
-              <span>UX Notes / Why it works</span>
-              <textarea id="sub-notes" rows="3" placeholder="What makes this screen worth referencing?" maxlength="600"></textarea>
-            </label>
-          </div>
-
-          <button type="submit" class="primary-btn" id="community-submit-btn">Submit for Vetting</button>
         </form>
       </div>
 
