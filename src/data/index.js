@@ -2,8 +2,11 @@ import { buildScreenshotUrl } from '../lib/constants.js';
 import { RAW_SCREENS } from './screens.js';
 import { RAW_FLOWS } from './flows.js';
 import { RAW_SECTIONS } from './sections.js';
+import { CANVA_SCREENS } from './canva-screens.js';
+import { CANVA_FLOWS } from './canva-flows.js';
+import { CANVA_SECTIONS } from './canva-sections.js';
 
-export const SCREENS = RAW_SCREENS.map((screen) => ({
+export const SCREENS = [...RAW_SCREENS, ...CANVA_SCREENS].map((screen) => ({
   ...screen,
   screenshotUrl: buildScreenshotUrl(screen.sourceUrl, {
     width: screen.platform === 'web' ? 1200 : 600,
@@ -12,7 +15,7 @@ export const SCREENS = RAW_SCREENS.map((screen) => ({
   })
 }));
 
-export const FLOWS = RAW_FLOWS.map((flow) => ({
+export const FLOWS = [...RAW_FLOWS, ...CANVA_FLOWS].map((flow) => ({
   ...flow,
   stepCount: flow.steps.length,
   steps: flow.steps.map((step) => ({
@@ -25,7 +28,7 @@ export const FLOWS = RAW_FLOWS.map((flow) => ({
   }))
 }));
 
-export const SECTIONS = RAW_SECTIONS.map((section) => ({
+export const SECTIONS = [...RAW_SECTIONS, ...CANVA_SECTIONS].map((section) => ({
   ...section,
   screenshotUrl: buildScreenshotUrl(section.sourceUrl, {
     width: 1200,
