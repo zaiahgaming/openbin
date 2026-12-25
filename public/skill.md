@@ -18,19 +18,19 @@ Reach for OpenBin whenever you are:
 
 ## OpenBin MCP Tools
 
-When the OpenBin MCP server is connected (stdio via `openbin-mcp` / `node mcp-server.mjs` or remote Streamable HTTP at `<OPENBIN_URL>/mcp`), prefer these tools directly:
+When the OpenBin MCP server is connected (stdio via `openbin-mcp` / `node mcp-server.mjs` or remote Streamable HTTP at `https://openbin-seven.vercel.app/api/mcp`), prefer these tools directly:
 
 | Tool | Purpose | Key Arguments |
 |---|---|---|
-| `search_screens` | Search curated UI screens with faceted filtering | `query`, `category`, `platform`, `screenType`, `theme`, `sort`, `limit`, `offset` |
+| `search_screens` | Search curated UI screens with faceted filtering | `q`, `category`, `platform`, `screenType`, `theme`, `element`, `app`, `sort`, `limit` |
 | `get_screen` | Fetch full details, tokens, layout notes, and UX takeaways for one screen | `id` |
-| `search_flows` | Search multi-step UX flows by intent, friction score, or category | `query`, `category`, `platform`, `flowType`, `theme`, `sort`, `limit`, `offset` |
+| `search_flows` | Search multi-step UX flows by intent, friction score, or category | `q`, `category`, `platform`, `flowType`, `theme`, `app`, `limit` |
 | `get_flow` | Fetch a full flow with step-by-step screenshots, UI elements, and tips | `id` |
-| `search_sections` | Search reusable web sections (Hero, Pricing Table, Bento Grid, FAQ, etc.) | `query`, `category`, `sectionType`, `theme`, `sort`, `limit`, `offset` |
+| `search_sections` | Search reusable web sections (Hero, Pricing Table, Bento Grid, FAQ, etc.) | `q`, `category`, `sectionType`, `theme`, `element`, `app`, `limit` |
 | `get_section` | Fetch full section metadata, layout notes, palette, and UX takeaways | `id` |
 | `inspect_live_url` | Inspect any public `http(s)` URL for palette, fonts, headings, meta, CSS tokens, and screenshots | `url` |
-| `get_design_tokens` | Export design tokens for a screen in `css`, `json`, or `tailwind` format | `id`, `format` (`css` \| `json` \| `tailwind`) |
-| `list_facets` | List available categories, screen types, flow types, section types, platforms, and themes with counts | `kind` (optional: `screen` \| `flow` \| `section`) |
+| `get_design_tokens` | Export design tokens for a screen or section in `css`, `json`, or `tailwind` format | `id`, `kind`, `format` (`css` \| `json` \| `tailwind`) |
+| `list_facets` | List available categories, screen types, flow types, section types, platforms, and themes with counts | — |
 | `list_collections` | List all saved collections | — |
 | `create_collection` | Create a new collection to organize design references | `name`, `description` |
 | `save_content` | Save a screen, flow, or section into a collection | `collectionId`, `kind`, `id`, `note` (optional) |
@@ -39,10 +39,10 @@ When the OpenBin MCP server is connected (stdio via `openbin-mcp` / `node mcp-se
 
 ## Fallback Zero-Key REST API (`curl`)
 
-If MCP tools are not connected in your session, query the REST API directly with no API key required. Set `OPENBIN_URL` to your deployed OpenBin instance (or `http://localhost:3000` for local dev).
+If MCP tools are not connected in your session, query the REST API directly with no API key required:
 
 ```bash
-export OPENBIN_URL="${OPENBIN_URL:-https://openbin.vercel.app}"
+export OPENBIN_URL="${OPENBIN_URL:-https://openbin-seven.vercel.app}"
 
 # Search dark-mode pricing screens in SaaS
 curl -s "$OPENBIN_URL/api/screens?q=pricing&theme=dark&category=SaaS&limit=5"
